@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="feedbackApp">
+<head>
+    <meta charset="UTF-8">
+    <title>AngularJS Feedback Form</title>
+
+    <!-- AngularJS Library -->
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+
+    <style>
+        /* =========================
+           6. Layout & Visual Design
+           ========================= */
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 6px;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        input, textarea, select, button {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+        }
+
+        .error {
+            color: red;
+            font-size: 13px;
+        }
+
+        .success {
+            color: green;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        input.ng-invalid.ng-touched,
+        textarea.ng-invalid.ng-touched,
+        select.ng-invalid.ng-touched {
+            border: 2px solid red; /* Highlight invalid fields */
+        }
+
+        .preview {
+            background: #eef;
+            padding: 10px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+        }
+         /* ⭐ Star Rating */
+        .stars {
+            font-size: 32px;
+            cursor: pointer;
+        }
+        .stars span {
+            color: #ccc;
+        }
+        .stars span.filled {
+            color: gold;
+        }
+    </style>
+</head>
+
+<body ng-controller="FeedbackController">
+
+<div class="container">
+
+    <!-- 6.1.1 Header with form title -->
+    <h2>User Feedback Form</h2>
+
+    <!-- =========================
+         4.5 Form Submission
+         ========================= -->
+    <form name="feedbackForm" ng-submit="submitFeedback(feedbackForm)" novalidate>
+
+        <!-- 4.2.1 User Name -->
+        <label>Name *</label>
+        <input type="text"
+               name="name"
+               ng-model="feedback.name"
+               ng-minlength="3"
+               ng-maxlength="30"
+               required>
+
+        <div class="error" ng-show="feedbackForm.name.$touched && feedbackForm.name.$invalid">
+            Name is required (3–30 characters)
+        </div>
+
+        <!-- 4.2.2 Email -->
+        <label>Email *</label>
+        <input type="email"
+               name="email"
+               ng-model="feedback.email"
+               required>
+
+        <div class="error" ng-show="feedbackForm.email.$touched && feedbackForm.email.$invalid">
+            Enter a valid email address
+        </div>
+
+       <!-- ⭐ Rating -->
+        <label>Rating *</label>
+        <div class="stars">
+            <span ng-repeat="star in [1,2,3,4,5]"
+                  ng-class="{'filled': star <= feedback.rating}"
+                  ng-click="setRating(star)">
+                ★
+            </span>
+        </div>
+
+
+        <div class="error" ng-show="ratingError">
+            Rating is required
+        </div>
+
+        <!-- 4.2.4 Feedback Message -->
+        <label>Feedback *</label>
+        <textarea name="message"
+                  ng-model="feedback.message"
+                  ng-minlength="10"
+                  ng-maxlength="200"
+                  required></textarea>
+
+        <div class="error" ng-show="feedbackForm.message.$touched && feedbackForm.message.$invalid">
+            Feedback must be 10–200 characters
+        </div>
+
+        <!-- 4.2.5 Optional Suggestions -->
+        <label>Suggestions (Optional)</label>
+        <textarea ng-model="feedback.suggestions"></textarea>
+
+        <!-- 6.1.3 Submit & Reset -->
+        <button type="submit" ng-disabled="feedbackForm.$invalid">
+            Submit Feedback
+        </button>
+
+        <button type="button" ng-click="resetForm(feedbackForm)">
+            Reset
+        </button>
+    </form>
+
+    <!-- 4.5.3 Success Message -->
+    <p class="success" ng-if="successMessage">
+        {{successMessage}}
+    </p>
+
+    <!-- =========================
+         4.6 Feedback Preview
+         ========================= -->
+    <div class="preview" ng-if="feedback.name">
+        <h3>Live Preview</h3>
+        <p><strong>Name:</strong> {{feedback.name}}</p>
+        <p><strong>Email:</strong> {{feedback.email}}</p>
+        <p><strong>Rating:</strong> {{feedback.rating}}</p>
+        <p><strong>Feedback:</strong> {{feedback.message}}</p>
+        <p><strong>Suggestions:</strong> {{feedback.suggestions}}</p>
+    </div>
+
+</div>
+
+<script>
+/* =========================
+   4.1 Application Initialization
+   ========================= */
+
+// 4.1.1 Define module
+var app = angular.module('feedbackApp', []);
+
+// 4.1.3 Controller initialization
+app.controller('FeedbackController', function($scope) {
+
+    // Initialize model safely
+    $scope.feedback = {};
+    $scope.successMessage = "";
+
+    // =========================
+    // 4.5 Form Submission Logic
+    // =========================
+    $scope.submitFeedback = function(form) {
+        try {
+            if (form.$valid) {
+
+                // 7.1 Input Safety (Angular auto-sanitizes bindings)
+                console.log("Feedback Submitted:", angular.copy($scope.feedback));
+
+                // 4.5.3 Display success message
+                $scope.successMessage = "Feedback submitted successfully!";
+
+                // 4.5.4 Clear form
+                $scope.resetForm(form);
+            }
+        } catch (e) {
+            console.error("Submission Error:", e);
+        }
+    };
+
+    // Reset function
+    $scope.resetForm = function(form) {
+        $scope.feedback = {};
+        form.$setPristine();
+        form.$setUntouched();
+    };
+});
+</script>
+
+</body>
+</html>

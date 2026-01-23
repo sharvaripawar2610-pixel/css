@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="feedbackApp">
+<head>
+    <meta charset="UTF-8">
+    <title>AngularJS Feedback Form</title>
+
+    <!-- AngularJS -->
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 520px;
+            margin: auto;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #4a4ae3;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .form-body {
+            padding: 20px;
+        }
+
+        label {
+            font-weight: 600;
+            margin-top: 12px;
+            display: block;
+        }
+
+        input, textarea {
+            width: 460px;
+            padding: 8px;
+            margin-top: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        textarea {
+            resize: none;
+        }
+
+        input.ng-invalid.ng-touched,
+        textarea.ng-invalid.ng-touched {
+            border-color: red;
+        }
+
+        .error {
+            color: red;
+            font-size: 12px;
+            margin-top: 3px;
+        }
+
+        .stars {
+            font-size: 28px;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        .stars span {
+            color: #ccc;
+        }
+
+        .stars span.filled {
+            color: gold;
+        }
+
+        .btn-group {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        button {
+            padding: 6px 16px;
+            font-size: 14px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            margin: 0 5px;
+        }
+
+        .btn-submit {
+            background: #4a4ae3;
+            color: white;
+        }
+
+        .btn-reset {
+            background: #ddd;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .success {
+            color: green;
+            font-weight: bold;
+            text-align: center;
+            padding: 10px;
+        }
+
+        /* Submitted Feedback Card */
+        .feedback-card {
+            background: #f2f4ff;
+            margin: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .feedback-card h4 {
+            margin: 0 0 10px 0;
+            color: #4a4ae3;
+        }
+
+        .feedback-card p {
+            margin: 4px 0;
+            font-size: 14px;
+        }
+
+    </style>
+</head>
+
+<body ng-controller="FeedbackController">
+
+<div class="container">
+    <div class="header">AngularJS Feedback Form</div>
+
+    <div class="form-body">
+        <form name="feedbackForm"
+              ng-submit="submitFeedback(feedbackForm)"
+              novalidate>
+
+            <!-- Name -->
+            <label>Name *</label>
+            <input type="text"
+                   name="name"
+                   ng-model="feedback.name"
+                   ng-pattern="/^[A-Za-z ]+$/"
+                   ng-minlength="3"
+                   ng-maxlength="30"
+                   required>
+            <div class="error"
+                 ng-show="feedbackForm.name.$touched && feedbackForm.name.$invalid">
+                Only alphabets (3–30 characters)
+            </div>
+
+            <!-- Email -->
+            <label>Email *</label>
+            <input type="email"
+                   name="email"
+                   ng-model="feedback.email"
+                   ng-pattern="/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/"
+                   required>
+            <div class="error"
+                 ng-show="feedbackForm.email.$touched && feedbackForm.email.$invalid">
+                Enter valid email (e.g., user@example.com)
+            </div>
+
+            <!-- Rating -->
+            <label>Rating *</label>
+            <div class="stars">
+                <span ng-repeat="star in [1,2,3,4,5]"
+                      ng-class="{'filled': star <= feedback.rating}"
+                      ng-click="setRating(star)">
+                    ★
+                </span>
+            </div>
+            <div class="error"
+                 ng-show="ratingTouched && !feedback.rating">
+                Rating required
+            </div>
+
+            <!-- Feedback -->
+            <label>Feedback *</label>
+            <textarea name="message"
+                      ng-model="feedback.message"
+                      ng-minlength="10"
+                      ng-maxlength="200"
+                      rows="3"
+                      required></textarea>
+            <div class="error"
+                 ng-show="feedbackForm.message.$touched && feedbackForm.message.$invalid">
+                10–200 characters required
+            </div>
+
+            <!-- Suggestions -->
+            <label>Suggestions</label>
+            <textarea ng-model="feedback.suggestions" rows="2"></textarea>
+
+            <!-- Buttons -->
+            <div class="btn-group">
+                <button class="btn-submit"
+                        type="submit"
+                        ng-disabled="feedbackForm.$invalid || !feedback.rating">
+                    Submit
+                </button>
+
+                <button class="btn-reset"
+                        type="button"
+                        ng-click="resetForm(feedbackForm)">
+                    Reset
+                </button>
+            </div>
+        </form>
+
+        <!-- Success -->
+        <p class="success" ng-if="successMessage">
+            {{successMessage}}
+        </p>
+
+        <!-- Submitted Feedback Card -->
+        <div class="feedback-card" ng-if="submittedFeedback.name">
+            <h4>Submitted Feedback</h4>
+            <p><strong>Name:</strong> {{submittedFeedback.name}}</p>
+            <p><strong>Email:</strong> {{submittedFeedback.email}}</p>
+            <p><strong>Rating:</strong> {{submittedFeedback.rating}} ★</p>
+            <p><strong>Feedback:</strong> {{submittedFeedback.message}}</p>
+            <p><strong>Suggestions:</strong> {{submittedFeedback.suggestions}}</p>
+        </div>
+
+    </div>
+</div>
+
+<script>
+var app = angular.module('feedbackApp', []);
+
+app.controller('FeedbackController', function($scope) {
+
+    $scope.feedback = {};
+    $scope.submittedFeedback = {};
+    $scope.ratingTouched = false;
+    $scope.successMessage = "";
+
+    $scope.setRating = function(star) {
+        $scope.feedback.rating = star;
+        $scope.ratingTouched = true;
+    };
+
+    $scope.submitFeedback = function(form) {
+        $scope.ratingTouched = true;
+
+        if (form.$valid && $scope.feedback.rating) {
+            // Copy feedback to submittedFeedback
+            $scope.submittedFeedback = angular.copy($scope.feedback);
+            $scope.successMessage = "Feedback submitted successfully!";
+            // Optional: reset form
+            $scope.feedback = {};
+            $scope.ratingTouched = false;
+            form.$setPristine();
+            form.$setUntouched();
+        }
+    };
+
+    $scope.resetForm = function(form) {
+        $scope.feedback = {};
+        $scope.ratingTouched = false;
+        $scope.successMessage = "";
+        form.$setPristine();
+        form.$setUntouched();
+    };
+});
+</script>
+
+</body>
+</html>
